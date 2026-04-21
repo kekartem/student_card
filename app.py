@@ -39,10 +39,10 @@ def get_student_card(student_id: str) -> dict:
     # BASIC INFO — pulled from AMO CRM (contact/deal fields)
     # -----------------------------------------------------------------------
     basic_info = {
-        "parent_name": "Anna Petrova",
-        "child_name": "Misha Petrov",
+        "parent_name": "Budi Santoso",
+        "child_name": "Adi Saputra",
         "child_age": 10,
-        "city": "Moscow",
+        "city": "Surabaya",
     }
 
     # -----------------------------------------------------------------------
@@ -135,7 +135,7 @@ def get_student_card(student_id: str) -> dict:
     # Derived from CRM call history and chat activity logs.
     # -----------------------------------------------------------------------
     parent_profile = {
-        "communication_style": "50/50",
+        "communication_style": "Neutral",
         "answered_calls": True,
         "chat_activity": "Moderate",
     }
