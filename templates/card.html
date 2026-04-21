@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ student.child_name }} — Student Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F4F3EF;
+      --surface:   #FFFFFF;
+      --border:    #E2E0DA;
+      --text:      #1A1916;
+      --muted:     #8A8780;
+      --accent:    #2B54E8;
+
+      --low-bg:    #FFF0F0; --low-text:  #C0392B; --low-dot:  #E74C3C;
+      --mid-bg:    #FFFBEA; --mid-text:  #A07A00; --mid-dot:  #F1C40F;
+      --high-bg:   #F0FFF4; --high-text: #1E7E45; --high-dot: #27AE60;
+
+      --talk-bg:   #EFF6FF; --talk-text: #1E4FC2;
+      --half-bg:   #FFF8E7; --half-text: #9A6700;
+      --pass-bg:   #F5F5F5; --pass-text: #555;
+
+      --radius-sm: 6px;
+      --radius:    12px;
+      --radius-lg: 18px;
+      --shadow:    0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    }
+
+    html { font-size: 15px; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page { max-width: 860px; margin: 0 auto; }
+
+    /* ─── TOPBAR ────────────────────────────────────────────────────────── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.8rem;
+    }
+    .topbar-label {
+      font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .topbar-date { font-size: .8rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+    /* ─── HERO ──────────────────────────────────────────────────────────── */
+    .hero {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.8rem 2rem 0;
+      box-shadow: var(--shadow); margin-bottom: 1rem; overflow: hidden;
+    }
+    .hero-top {
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 1rem; align-items: start; padding-bottom: 1.4rem;
+    }
+    .hero-names h1 {
+      font-size: 1.55rem; font-weight: 600; line-height: 1.2; margin-bottom: .25rem;
+    }
+    .hero-names .parent-name { font-size: .9rem; color: var(--muted); }
+    .hero-names .parent-name span { color: var(--text); font-weight: 500; }
+    .hero-meta {
+      display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem;
+    }
+    .meta-badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: .22rem .75rem;
+      font-size: .78rem; font-weight: 500; color: var(--muted);
+    }
+    .meta-badge strong { color: var(--text); }
+
+    /* level badge */
+    .level-badge {
+      display: flex; align-items: center; gap: .45rem;
+      border-radius: 20px; padding: .4rem 1rem;
+      font-size: .8rem; font-weight: 600; white-space: nowrap; align-self: start;
+    }
+    .level-badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .level-low    { background: var(--low-bg);  color: var(--low-text);  }
+    .level-low    .dot { background: var(--low-dot); }
+    .level-middle { background: var(--mid-bg);  color: var(--mid-text);  }
+    .level-middle .dot { background: var(--mid-dot); }
+    .level-high   { background: var(--high-bg); color: var(--high-text); }
+    .level-high   .dot { background: var(--high-dot); }
+
+    /* ─── SCORING BREAKDOWN (expandable) ───────────────────────────────── */
+    .scoring-toggle {
+      display: flex; align-items: center; gap: .5rem;
+      padding: .7rem 0 .9rem;
+      border-top: 1px solid var(--border);
+      cursor: pointer; user-select: none;
+      font-size: .78rem; color: var(--muted); font-weight: 500;
+      background: none; border-left: none; border-right: none; border-bottom: none;
+      width: 100%; text-align: left;
+    }
+    .scoring-toggle:hover { color: var(--text); }
+    .toggle-icon {
+      font-size: .7rem; transition: transform .2s ease;
+      display: inline-block; color: var(--accent);
+    }
+    .toggle-icon.open { transform: rotate(90deg); }
+    .score-pill {
+      font-family: 'DM Mono', monospace; font-size: .72rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: .1rem .55rem; color: var(--muted); margin-left: auto;
+    }
+
+    .scoring-panel {
+      display: none; padding: .2rem 0 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+    .scoring-panel.open { display: block; }
+
+    .scoring-rows { display: flex; flex-direction: column; gap: .55rem; }
+    .scoring-row {
+      display: grid; grid-template-columns: 160px 1fr auto;
+      align-items: center; gap: .75rem; font-size: .82rem;
+    }
+    .scoring-row .s-label { color: var(--muted); font-weight: 500; }
+    .scoring-row .s-option { color: var(--text); }
+    .scoring-row .s-score {
+      font-family: 'DM Mono', monospace; font-size: .8rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .15rem .5rem;
+      color: var(--muted); white-space: nowrap; min-width: 44px; text-align: center;
+    }
+    .scoring-total {
+      display: flex; justify-content: flex-end; align-items: center; gap: .5rem;
+      margin-top: .9rem; padding-top: .7rem; border-top: 1px dashed var(--border);
+      font-size: .82rem; color: var(--muted);
+    }
+    .scoring-total strong {
+      font-family: 'DM Mono', monospace; font-size: 1rem; color: var(--text);
+    }
+
+    /* ─── GRID ──────────────────────────────────────────────────────────── */
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-bottom: 1rem;
+    }
+    @media (max-width: 620px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero-top { grid-template-columns: 1fr; }
+      .scoring-row { grid-template-columns: 130px 1fr auto; }
+    }
+
+    /* ─── CARD ──────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.4rem 1.6rem;
+      box-shadow: var(--shadow);
+    }
+    .card-label {
+      font-size: .68rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: .9rem;
+    }
+
+    /* ─── COURSE ────────────────────────────────────────────────────────── */
+    .course-row {
+      display: flex; align-items: center; gap: .5rem;
+      flex-wrap: wrap; margin-bottom: .6rem;
+    }
+    .course-chip {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .3rem .8rem;
+      font-size: .85rem; font-weight: 500;
+    }
+    .arrow { color: var(--accent); font-size: 1rem; }
+    .course-chip.next { background: #EEF2FF; border-color: #C7D2FE; color: var(--accent); }
+    .recommendation-note {
+      font-size: .8rem; color: var(--muted); line-height: 1.5;
+      margin-top: .5rem; padding-top: .6rem; border-top: 1px solid var(--border);
+    }
+
+    /* ─── GOAL ──────────────────────────────────────────────────────────── */
+    .goal-text { font-size: .9rem; line-height: 1.6; }
+
+    /* ─── METRICS ───────────────────────────────────────────────────────── */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .metric-label { font-size: .75rem; color: var(--muted); margin-bottom: .35rem; font-weight: 500; }
+    .metric-value { font-family: 'DM Mono', monospace; font-size: 1.6rem; font-weight: 500; line-height: 1; }
+    .metric-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: .5rem; overflow: hidden; }
+    .metric-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+    .fill-engagement { background: var(--accent); }
+    .fill-attendance { background: #10B981; }
+    .val-low  { color: var(--low-dot); }
+    .val-mid  { color: var(--mid-dot); }
+    .val-good { color: #10B981; }
+
+    /* ─── PARENT ────────────────────────────────────────────────────────── */
+    .parent-comm { display: flex; align-items: center; gap: .5rem; margin-bottom: .8rem; }
+    .comm-badge { border-radius: 20px; padding: .3rem .9rem; font-size: .8rem; font-weight: 600; }
+    .comm-talkative { background: var(--talk-bg); color: var(--talk-text); }
+    .comm-half      { background: var(--half-bg); color: var(--half-text); }
+    .comm-passive   { background: var(--pass-bg); color: var(--pass-text); }
+    .parent-details { display: flex; flex-direction: column; gap: .45rem; }
+    .parent-row { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; }
+    .parent-row .key { color: var(--muted); }
+    .parent-row .val { font-weight: 500; }
+    .tag-yes { color: #10B981; } .tag-no { color: var(--low-dot); }
+
+    /* ─── ABOUT STUDENT ─────────────────────────────────────────────────── */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    @media (max-width: 620px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-item {}
+    .about-item-label { font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+    .about-item-value { font-size: .88rem; line-height: 1.5; color: var(--text); }
+
+    /* ─── SECTION DIVIDER ───────────────────────────────────────────────── */
+    .section-divider {
+      display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem;
+    }
+    .section-divider .section-title {
+      font-size: .68rem; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    }
+    .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ─── TUTOR SECTION ─────────────────────────────────────────────────── */
+    .tutor-section {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.4rem 1.6rem;
+      box-shadow: var(--shadow); margin-bottom: 1rem;
+    }
+    .tutor-section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.1rem;
+    }
+    .tutor-section-header .card-label { margin-bottom: 0; }
+    .btn-download {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: .35rem .85rem;
+      font-size: .78rem; font-weight: 500; color: var(--text);
+      text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .btn-download:hover { background: #EEECEA; border-color: #CCC9C2; }
+    .btn-download svg { flex-shrink: 0; }
+
+    .tutor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+    @media (max-width: 620px) { .tutor-grid { grid-template-columns: 1fr; } }
+    .tutor-field-label {
+      font-size: .68rem; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: .5rem;
+    }
+    .tutor-field-text { font-size: .85rem; line-height: 1.6; }
+    .risk-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .risk-tag {
+      background: #FFF5F5; border: 1px solid #FECACA;
+      color: #B91C1C; border-radius: var(--radius-sm);
+      padding: .2rem .65rem; font-size: .75rem; font-weight: 500;
+    }
+    .no-risks { font-size: .85rem; color: #10B981; font-weight: 500; }
+
+    /* ─── FOOTER ────────────────────────────────────────────────────────── */
+    .footer-note { text-align: center; font-size: .75rem; color: var(--muted); margin-top: 2rem; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <span class="topbar-label">Student Card</span>
+    <span class="topbar-date" id="current-date"></span>
+  </div>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="hero-names">
+        <h1>{{ student.child_name }}</h1>
+        <p class="parent-name">Parent: <span>{{ student.parent_name }}</span></p>
+        <div class="hero-meta">
+          <span class="meta-badge">Age: <strong>{{ student.child_age }}</strong></span>
+          <span class="meta-badge">City: <strong>{{ student.city }}</strong></span>
+        </div>
+      </div>
+
+      <!--
+        CLASS LEVEL FLAG
+        ──────────────────────────────────────────────────────────────────
+        Calculated from scoring breakdown below.
+        Source fields are pulled from AMO CRM custom deal fields.
+        TODO: amocrm.get_deal_field(deal_id, "class_level")
+        ──────────────────────────────────────────────────────────────────
+      -->
+      {% set level_map = {
+        'low':    ('Low Class',    'level-low'),
+        'middle': ('Middle Class', 'level-middle'),
+        'high':   ('High Class',   'level-high')
+      } %}
+      {% set level_label, level_cls = level_map[student.class_level] %}
+      <div class="level-badge {{ level_cls }}">
+        <span class="dot"></span>{{ level_label }}
+      </div>
+    </div>
+
+    <!-- Expandable scoring breakdown -->
+    <button class="scoring-toggle" onclick="toggleScoring(this)" aria-expanded="false">
+      <span class="toggle-icon">▶</span>
+      How is this calculated?
+      <span class="score-pill">{{ student.class_score }} / {{ student.class_score_max }}</span>
+    </button>
+
+    <div class="scoring-panel" id="scoring-panel">
+      <div class="scoring-rows">
+        {% for key, item in student.scoring_details.items() %}
+        <div class="scoring-row">
+          <span class="s-label">{{ item.label }}</span>
+          <span class="s-option">{{ item.option }}</span>
+          <span class="s-score">{{ item.score }} / {{ item.max }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="scoring-total">
+        Total score:&nbsp;<strong>{{ student.class_score }}</strong>&nbsp;/ {{ student.class_score_max }}
+        &nbsp;→&nbsp;
+        <span class="level-badge {{ level_cls }}" style="padding:.2rem .7rem;font-size:.75rem;">
+          <span class="dot"></span>{{ level_label }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course + Goal -->
+  <div class="grid-2">
+
+    <!--
+      COURSE INFO
+      ──────────────────────────────────────────────────────────────────────
+      Current course from AMO CRM. Renewal recommendation is generated by
+      POST-PROCESSING: system aggregates progress scores + tutor comments.
+      TODO: course_recommender.get_recommendation(student_id)
+      ──────────────────────────────────────────────────────────────────────
+    -->
+    <div class="card">
+      <p class="card-label">Course</p>
+      <div class="course-row">
+        <span class="course-chip">{{ student.current_course }}</span>
+        <span class="arrow">→</span>
+        <span class="course-chip next">{{ student.recommended_next }}</span>
+      </div>
+      <p class="recommendation-note">{{ student.recommendation_reason }}</p>
+    </div>
+
+    <!--
+      LEARNING GOAL — pulled from AMO CRM, field "Learning Goal"
+      TODO: amocrm.get_deal_field(deal_id, "learning_goal")
+    -->
+    <div class="card">
+      <p class="card-label">Learning Goal</p>
+      <p class="goal-text">{{ student.learning_goal }}</p>
+    </div>
+
+  </div>
+
+  <!-- Metrics + Parent -->
+  <div class="grid-2">
+
+    <!--
+      ENGAGEMENT & ATTENDANCE — pulled from Back Office (BO).
+      Values 0.00–1.00 (1.00 = 100%)
+      TODO: backoffice.get_engagement(student_id)
+      TODO: backoffice.get_attendance(student_id)
+    -->
+    <div class="card">
+      <p class="card-label">Activity</p>
+      <div class="metrics-grid">
+        {% for metric, label, fill_cls in [
+            (student.engagement, 'Engagement', 'fill-engagement'),
+            (student.attendance, 'Attendance', 'fill-attendance')
+        ] %}
+        {% set val_cls = 'val-low' if metric < 0.5 else ('val-mid' if metric < 0.75 else 'val-good') %}
+        <div>
+          <p class="metric-label">{{ label }}</p>
+          <p class="metric-value {{ val_cls }}">{{ "%.2f"|format(metric) }}</p>
+          <div class="metric-bar">
+            <div class="metric-fill {{ fill_cls }}" style="width:{{ (metric*100)|int }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Parent profile -->
+    <div class="card">
+      <p class="card-label">Parent Profile</p>
+      <div class="parent-comm">
+        {% set comm_map = {
+          'talkative': ('Talkative', 'comm-talkative'),
+          '50/50':     ('50 / 50',   'comm-half'),
+          'passive':   ('Passive',   'comm-passive')
+        } %}
+        {% set comm_label, comm_cls = comm_map[student.parent.communication_style] %}
+        <span class="comm-badge {{ comm_cls }}">{{ comm_label }}</span>
+      </div>
+      <div class="parent-details">
+        <div class="parent-row">
+          <span class="key">Answered calls</span>
+          <span class="val {% if student.parent.answered_calls %}tag-yes{% else %}tag-no{% endif %}">
+            {{ 'Yes' if student.parent.answered_calls else 'No' }}
+          </span>
+        </div>
+        <div class="parent-row">
+          <span class="key">Chat activity</span>
+          <span class="val">{{ student.parent.chat_activity }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── ABOUT STUDENT ── -->
+  <div class="section-divider"><span class="section-title">About the Student</span></div>
+
+  <!--
+    ABOUT STUDENT — pulled from AMO CRM / tutor intake form
+    TODO: amocrm.get_contact_field(contact_id, "interests"), etc.
+  -->
+  <div class="card" style="margin-bottom:1rem;">
+    <div class="about-grid">
+      <div class="about-item">
+        <p class="about-item-label">Interests</p>
+        <p class="about-item-value">{{ student.about.interests }}</p>
+      </div>
+      <div class="about-item">
+        <p class="about-item-label">Hobbies</p>
+        <p class="about-item-value">{{ student.about.hobbies }}</p>
+      </div>
+      <div class="about-item">
+        <p class="about-item-label">Dream</p>
+        <p class="about-item-value">{{ student.about.dream }}</p>
+      </div>
+      <div class="about-item">
+        <p class="about-item-label">Engagement in Lessons</p>
+        <p class="about-item-value">{{ student.about.lesson_engagement }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TUTOR NOTES ── -->
+  <div class="section-divider"><span class="section-title">Tutor Notes</span></div>
+
+  <div class="tutor-section">
+    <div class="tutor-section-header">
+      <p class="card-label" style="margin-bottom:0;">Tutor Notes</p>
+      <!--
+        Download latest feedback PDF.
+        Place the file at: static/feedback/OS.pdf
+        TODO: dynamic per-student file lookup
+      -->
+      <a href="/download/feedback" class="btn-download">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 1v9M4.5 7l3.5 3.5L11.5 7M2 12v1.5A1.5 1.5 0 003.5 15h9A1.5 1.5 0 0014 13.5V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Download Feedback (OS.pdf)
+      </a>
+    </div>
+
+    <div class="tutor-grid">
+
+      <div class="tutor-field">
+        <p class="tutor-field-label">Growth Zones</p>
+        <p class="tutor-field-text">{{ student.tutor.growth_zones }}</p>
+      </div>
+
+      <div class="tutor-field">
+        <p class="tutor-field-label">Risk Signals</p>
+        {% if student.tutor.risk_signals %}
+          <div class="risk-tags">
+            {% for signal in student.tutor.risk_signals %}
+              <span class="risk-tag">{{ signal }}</span>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="no-risks">✓ No risk signals</p>
+        {% endif %}
+      </div>
+
+      <div class="tutor-field" style="grid-column: 1 / -1;">
+        <p class="tutor-field-label">Strengths & Potential</p>
+        <p class="tutor-field-text">{{ student.tutor.strengths_and_potential }}</p>
+      </div>
+
+      <!-- TODO: add more tutor fields here (e.g. homework completion, notes) -->
+
+    </div>
+  </div>
+
+  <p class="footer-note">Last updated <span id="footer-date"></span> · Online School</p>
+
+</div>
+
+<script>
+  const now = new Date();
+  const fmt = { day: 'numeric', month: 'long', year: 'numeric' };
+  const fmtShort = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  document.getElementById('current-date').textContent = now.toLocaleDateString('en-GB', fmt);
+  document.getElementById('footer-date').textContent = now.toLocaleDateString('en-GB', fmtShort);
+
+  function toggleScoring(btn) {
+    const panel = document.getElementById('scoring-panel');
+    const icon = btn.querySelector('.toggle-icon');
+    const isOpen = panel.classList.toggle('open');
+    icon.classList.toggle('open', isOpen);
+    btn.setAttribute('aria-expanded', isOpen);
+  }
+</script>
+</body>
+</html>
